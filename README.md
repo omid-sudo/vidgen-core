@@ -8,6 +8,28 @@ vidgen-core provides the server-side infrastructure for generating, processing,
 and serving AI-generated videos. Built with Next.js API routes, PostgreSQL,
 and Python-based video processing workers.
 
+## Project Structure
+
+```
+vidgen-core/
+├── app/api/        # Next.js API routes
+├── lib/
+│   ├── db/         # Database schema, migrations, queries
+│   ├── ai/         # AI provider integrations
+│   ├── queue/      # SQS job queue
+│   ├── storage/    # Object storage (S3/R2)
+│   └── utils/      # Shared utilities
+├── workers/        # Python video processing workers
+└── scripts/        # Automation scripts
+```
+
+## Setup
+
+1. Clone the repo
+2. Copy `.env.example` to `.env` and fill in values
+3. `npm install`
+4. `npm run dev`
+
 ## Status
 
 Under active development.

@@ -30,3 +30,18 @@ export const videoIdeas = pgTable("video_ideas", {
   status: text("status").default("draft").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+
+export const channelStatusEnum = pgEnum("channel_status", [
+  "active", "inactive", "archived"
+]);
+
+
+export const channels = pgTable("channels", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  status: channelStatusEnum("status").default("active").notNull(),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

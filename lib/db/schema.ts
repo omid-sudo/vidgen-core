@@ -1,4 +1,5 @@
-import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, pgEnum, integer,
+  boolean, jsonb } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -17,4 +18,15 @@ export const projects = pgTable("projects", {
   desciption: text("desciption"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+
+export const videoIdeas = pgTable("video_ideas", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  projectId: uuid("project_id").notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  prompt: text("prompt"),
+  status: text("status").default("draft").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });

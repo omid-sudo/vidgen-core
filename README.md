@@ -30,6 +30,17 @@ vidgen-core/
 3. `npm install`
 4. `npm run dev`
 
+## Storage
+
+Uses S3-compatible object storage (Cloudflare R2) for video and image assets.
+Supports both standard and multipart uploads for large files. Pre-signed URLs
+are generated for secure client-side downloads.
+
+## Database
+
+PostgreSQL with Drizzle ORM. Run migrations with `npm run db:push`.
+Seed initial data with `npm run db:seed`.
+
 ## Status
 
 Under active development.

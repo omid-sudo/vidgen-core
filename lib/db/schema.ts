@@ -58,3 +58,21 @@ export const videos = pgTable("videos", {
   status: text("status").default("pending").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+
+export const jobStatusEnum = pgEnum("job_status", [
+  "pending", "queued", "processing", "completed", "failed"
+]);
+
+
+export const jobs = pgTable("jobs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  type: text("type").notNull(),
+  status: jobStatusEnum("status").default("pending").notNull(),
+  payload: jsonb("payload"),
+  resultUrl: text("result_url"),
+  errorMessage: text("error_message"),
+  attempts: integer("attempts").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});

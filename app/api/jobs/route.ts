@@ -1,7 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db/drizzle";
 import { jobs } from "@/lib/db/schema";
+import { desc } from "drizzle-orm";
 import { sendJobToQueue } from "@/lib/queue/producer";
+
+export async function GET(request: NextRequest) {
+  try {
+    const url = request.nextUrl;
+    const limit = parseInt(url.searchParams.get("limit") || "50");
+    const offset = parseInt(url.searchParams.get("offset") || "0");
+
+    const data = await db.select().from(jobs)
+      .orderBy(desc(jobs.createdAt))
+      .limit(limit).offset(offset);
+
+    return NextResponse.json(data);
+  } catch (error) {
+    console.error("[GET /api/jobs]", error);
+    return NextResponse.json({ error: "Failed to list jobs" }, { status: 500 });
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {

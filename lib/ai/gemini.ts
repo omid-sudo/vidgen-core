@@ -9,7 +9,6 @@ export const geminiProvider: AIProvider = {
     const model = genAI.getGenerativeModel({
       model: options?.model || "gemini-1.5-flash",
     });
-
     const result = await model.generateContent(prompt);
     return result.response.text();
   },

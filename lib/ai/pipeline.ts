@@ -14,19 +14,35 @@ export interface PipelineResult {
   videoUrl: string;
 }
 
+const MAX_RETRIES = 2;
+const RETRY_DELAY = 3000;
+
+async function withRetry<T>(fn: () => Promise<T>, retries = MAX_RETRIES): Promise<T> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      if (attempt === retries) throw error;
+      console.warn(`Attempt ${attempt + 1} failed, retrying in ${RETRY_DELAY}ms...`);
+      await new Promise(r => setTimeout(r, RETRY_DELAY));
+    }
+  }
+  throw new Error("Unreachable");
+}
+
 export async function runGenerationPipeline(
   input: PipelineInput
 ): Promise<PipelineResult> {
   const ai = getProvider(input.provider);
 
   const conceptPrompt = buildConceptPrompt(input.description);
-  const raw = await ai.generateText(conceptPrompt);
+  const raw = await withRetry(() => ai.generateText(conceptPrompt));
   const concept: ConceptResult = JSON.parse(raw);
 
-  const video = await generateVideo({
+  const video = await withRetry(() => generateVideo({
     prompt: concept.suggestedPrompt,
     duration: input.videoDuration || 4,
-  });
+  }));
 
   return { concept, videoUrl: video.videoUrl };
 }

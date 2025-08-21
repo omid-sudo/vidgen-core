@@ -37,7 +37,13 @@ export async function runGenerationPipeline(
 
   const conceptPrompt = buildConceptPrompt(input.description);
   const raw = await withRetry(() => ai.generateText(conceptPrompt));
-  const concept: ConceptResult = JSON.parse(raw);
+
+  let concept: ConceptResult;
+  try {
+    concept = JSON.parse(raw);
+  } catch {
+    throw new Error(`Failed to parse AI response as JSON: ${raw.slice(0, 200)}`);
+  }
 
   const video = await withRetry(() => generateVideo({
     prompt: concept.suggestedPrompt,

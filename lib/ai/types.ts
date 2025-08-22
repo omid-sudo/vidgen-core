@@ -18,3 +18,11 @@ export interface ConceptResult {
 export interface IdeaGenerationResult {
   ideas: Array<{ title: string; description: string }>;
 }
+
+export interface PipelineStageResult {
+  stage: string;
+  success: boolean;
+  duration: number;
+  output?: unknown;
+  error?: string;
+}

@@ -94,3 +94,14 @@ export const demoConcepts = pgTable("demo_concepts", {
   imageUrl: text("image_url"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+
+export const demoVideos = pgTable("demo_videos", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  conceptId: uuid("concept_id").notNull(),
+  prompt: text("prompt").notNull(),
+  videoUrl: text("video_url"),
+  status: text("status").default("pending").notNull(),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

@@ -1,24 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db/drizzle";
 import { demoProjects } from "@/lib/db/schema";
+import { desc } from "drizzle-orm";
 
 export async function GET() {
   try {
-    const data = await db.select().from(demoProjects);
-    return NextResponse.json(data);
+    const projects = await db.select().from(demoProjects)
+      .orderBy(desc(demoProjects.createdAt));
+    return NextResponse.json(projects);
   } catch (error) {
-    console.error("[GET /demoProjects]", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    console.error("[GET /api/demo/projects]", error);
+    return NextResponse.json({ error: "Failed to list projects" }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const result = await db.insert(demoProjects).values(body).returning();
+    const { name, description } = await request.json();
+    if (!name) return NextResponse.json({ error: "name required" }, { status: 400 });
+
+    const result = await db.insert(demoProjects)
+      .values({ name, description }).returning();
     return NextResponse.json(result[0], { status: 201 });
   } catch (error) {
-    console.error("[POST /demoProjects]", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    console.error("[POST /api/demo/projects]", error);
+    return NextResponse.json({ error: "Failed to create project" }, { status: 500 });
   }
 }

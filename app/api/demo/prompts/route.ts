@@ -9,13 +9,11 @@ export async function POST(request: NextRequest) {
     }
 
     const ai = getProvider(providerName);
-    const prompt = `Create a detailed video generation prompt for: ${description}. Return only the prompt text, no JSON.`;
-    const result = await ai.generateText(prompt);
+    const systemPrompt = "Create a detailed video generation prompt for the following concept. Be vivid and specific about visual elements, camera movement, and mood. Return only the prompt text.";
+    const result = await ai.generateText(`${systemPrompt}\n\nConcept: ${description}`);
 
     return NextResponse.json({
-      conceptId,
-      prompt: result.trim(),
-      provider: ai.name,
+      conceptId, prompt: result.trim(), provider: ai.name,
     });
   } catch (error) {
     console.error("[POST /api/demo/prompts]", error);

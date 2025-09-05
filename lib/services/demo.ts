@@ -2,8 +2,22 @@ import { db } from "@/lib/db/drizzle";
 import { demoProjects, demoConcepts, demoVideos } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { runGenerationPipeline } from "@/lib/ai/pipeline";
+import { sendJobToQueue } from "@/lib/queue/producer";
+import { jobs } from "@/lib/db/schema";
 
 export async function runDemoWorkflow(params: {
+  projectId: string;
+  description: string;
+  provider?: string;
+  async?: boolean;
+}) {
+  if (params.async) {
+    return runAsyncWorkflow(params);
+  }
+  return runSyncWorkflow(params);
+}
+
+async function runSyncWorkflow(params: {
   projectId: string;
   description: string;
   provider?: string;
@@ -27,6 +41,29 @@ export async function runDemoWorkflow(params: {
   }).returning();
 
   return { concept, video };
+}
+
+async function runAsyncWorkflow(params: {
+  projectId: string;
+  description: string;
+  provider?: string;
+}) {
+  const [concept] = await db.insert(demoConcepts).values({
+    projectId: params.projectId,
+    title: "Generating...",
+    description: params.description,
+  }).returning();
+
+  const [job] = await db.insert(jobs).values({
+    type: "demo_video_generation",
+    payload: { conceptId: concept.id, description: params.description },
+  }).returning();
+
+  await sendJobToQueue(job.id, "demo_video_generation", {
+    conceptId: concept.id, description: params.description,
+  });
+
+  return { concept, jobId: job.id };
 }
 
 export async function getProjectSummary(projectId: string) {

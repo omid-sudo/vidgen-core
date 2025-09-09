@@ -105,3 +105,18 @@ export const demoVideos = pgTable("demo_videos", {
   metadata: jsonb("metadata"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+
+export const feedbackTypeEnum = pgEnum("feedback_type", [
+  "like", "dislike", "report"
+]);
+
+
+export const feedback = pgTable("feedback", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  videoId: uuid("video_id").notNull(),
+  userId: uuid("user_id"),
+  type: feedbackTypeEnum("type").notNull(),
+  comment: text("comment"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

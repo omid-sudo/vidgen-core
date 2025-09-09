@@ -1,21 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db/drizzle";
 import { videos } from "@/lib/db/schema";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, count } from "drizzle-orm";
+import { parsePagination } from "@/lib/utils/pagination";
 
 export async function GET(request: NextRequest) {
   try {
-    const limit = parseInt(request.nextUrl.searchParams.get("limit") || "20");
-    const offset = parseInt(request.nextUrl.searchParams.get("offset") || "0");
+    const { pageSize, offset, page } = parsePagination(request.nextUrl.searchParams);
     const channelId = request.nextUrl.searchParams.get("channelId");
 
-    let query = db.select().from(videos).orderBy(desc(videos.createdAt));
+    let baseQuery = db.select().from(videos).orderBy(desc(videos.createdAt));
+
     if (channelId) {
-      query = query.where(eq(videos.channelId, channelId)) as any;
+      baseQuery = baseQuery.where(eq(videos.channelId, channelId)) as any;
     }
 
-    const data = await query.limit(limit).offset(offset);
-    return NextResponse.json(data);
+    const data = await baseQuery.limit(pageSize).offset(offset);
+    const [totalResult] = await db.select({ total: count() }).from(videos);
+
+    return NextResponse.json({
+      data,
+      page,
+      pageSize,
+      total: totalResult.total,
+    });
   } catch (error) {
     console.error("[GET /api/videos]", error);
     return NextResponse.json({ error: "Failed to list videos" }, { status: 500 });

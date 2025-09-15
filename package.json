@@ -25,7 +25,8 @@
     "uuid": "11.0.3",
     "openai": "4.77.0",
     "@google/generative-ai": "0.21.0",
-    "fal-client": "1.2.0"
+    "fal-client": "1.2.0",
+    "firebase-admin": "13.0.2"
   },
   "devDependencies": {
     "@types/node": "22.10.0",

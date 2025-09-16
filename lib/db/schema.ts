@@ -120,3 +120,13 @@ export const feedback = pgTable("feedback", {
   comment: text("comment"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+
+export const notificationTokens = pgTable("notification_tokens", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull(),
+  token: text("token").notNull(),
+  platform: text("platform").notNull(),
+  active: boolean("active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

@@ -130,3 +130,12 @@ export const notificationTokens = pgTable("notification_tokens", {
   active: boolean("active").default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+
+export const waitlist = pgTable("waitlist", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  email: text("email").notNull().unique(),
+  name: text("name"),
+  referralSource: text("referral_source"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

@@ -10,3 +10,15 @@ services:
       resources:
         limits:
           memory: 512M
+
+  caption-processor:
+    build: .
+    env_file: .env
+    command: ["python", "job_processor.py"]
+    environment:
+      - JOB_TYPES=caption_generation
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 2G

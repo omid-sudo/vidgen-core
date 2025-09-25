@@ -4,3 +4,5 @@ python-dotenv==1.0.1
 fal-client==0.5.0
 requests==2.32.3
 Pillow==11.0.0
+openai-whisper==20240930
+ffmpeg-python==0.2.0

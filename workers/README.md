@@ -1,7 +1,7 @@
 # Video Processing Workers
 
-Python-based job processing workers that consume SQS messages
-and generate videos using FAL AI.
+Python-based job processing workers for video generation,
+captioning, and post-processing.
 
 ## Setup
 
@@ -10,24 +10,31 @@ cd workers
 python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env  # fill in values
+cp .env.example .env
 ```
 
-## Running Locally
+## Job Types
+
+- `video_generation` - Generate video from text prompt via FAL AI
+- `demo_video_generation` - Same as above, for demo workflow
+- `caption_generation` - Generate SRT captions using Whisper
+
+## Running
 
 ```bash
-python job_processor.py
+python job_processor.py        # All job types
+make docker-up                 # Docker with separate caption processor
 ```
 
-## Docker
+## Post-Processing
+
+The `post_processor.py` module handles:
+- Thumbnail extraction and resizing
+- Caption overlay (burn-in subtitles)
+- Video metadata extraction
+
+## Testing
 
 ```bash
-docker-compose up --build
+python -m pytest tests/ -v
 ```
-
-## Architecture
-
-1. Job API creates a job record and sends SQS message
-2. Worker polls SQS, picks up message
-3. Worker calls FAL AI to generate video
-4. Worker updates job status via API callback

@@ -9,7 +9,11 @@
     "lint": "next lint",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
-    "db:seed": "npx tsx scripts/seed.ts"
+    "db:seed": "npx tsx scripts/seed.ts",
+    "script:demo": "node scripts/demo_workflow.js",
+    "script:generate": "node scripts/generate_videos.js",
+    "script:ingest": "node scripts/ingest_articles.js",
+    "db:migrate": "node scripts/run_migrations.js"
   },
   "dependencies": {
     "next": "15.1.0",

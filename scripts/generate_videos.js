@@ -1,4 +1,6 @@
-const API = process.env.API_URL || "http://localhost:3000";
+const { ApiClient } = require("./utils/api_client");
+const { processBatch } = require("./batch_processor");
+const logger = require("./utils/logger");
 
 const PROMPTS = [
   "A drone shot flying over snow-capped mountains at golden hour",
@@ -8,21 +10,20 @@ const PROMPTS = [
   "Time-lapse of clouds forming over a green valley",
 ];
 
-async function generateBatch() {
-  console.log(`Generating ${PROMPTS.length} videos...`);
+async function main() {
+  const count = parseInt(process.argv[2] || String(PROMPTS.length));
+  const prompts = PROMPTS.slice(0, count);
 
-  for (const [i, prompt] of PROMPTS.entries()) {
-    try {
-      const job = await fetch(`${API}/api/jobs`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "video_generation", payload: { prompt } }),
-      }).then(r => r.json());
-      console.log(`[${i + 1}/${PROMPTS.length}] Job created: ${job.id}`);
-    } catch (error) {
-      console.error(`[${i + 1}] Failed:`, error.message);
-    }
+  logger.info(`Generating ${prompts.length} videos...`);
+  const results = await processBatch(prompts, { concurrency: 2 });
+  logger.info(`Created ${results.length} jobs.`);
+
+  for (const job of results) {
+    logger.info(`  Job ${job.id}: ${job.status}`);
   }
 }
 
-generateBatch().catch(console.error);
+main().catch(err => {
+  logger.error("Generation failed:", err.message);
+  process.exit(1);
+});

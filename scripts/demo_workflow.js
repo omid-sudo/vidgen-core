@@ -1,42 +1,34 @@
-const API = process.env.API_URL || "http://localhost:3000";
+const { ApiClient } = require("./utils/api_client");
+const logger = require("./utils/logger");
 
-async function callApi(path, method = "GET", body = null) {
-  const opts = {
-    method,
-    headers: { "Content-Type": "application/json" },
-  };
-  if (body) opts.body = JSON.stringify(body);
-  const resp = await fetch(`${API}${path}`, opts);
-  if (!resp.ok) throw new Error(`${method} ${path}: ${resp.status}`);
-  return resp.json();
-}
+const api = new ApiClient();
 
 async function run() {
-  console.log(`Running demo workflow against ${API}...\n`);
+  logger.info(`Running demo workflow...`);
 
-  const project = await callApi("/api/demo/projects", "POST", {
+  const project = await api.post("/api/demo/projects", {
     name: `Demo ${new Date().toISOString().slice(0, 10)}`,
     description: "Automated demo workflow run",
   });
   const projectId = project.data?.id || project.id;
-  console.log(`1. Created project: ${projectId}`);
+  logger.info(`Created project: ${projectId}`);
 
-  const concept = await callApi("/api/demo/concepts", "POST", {
+  const concept = await api.post("/api/demo/concepts", {
     projectId,
     description: "A cinematic sunset over the ocean with gentle waves",
   });
-  console.log(`2. Generated concept: ${concept.title || concept.data?.title}`);
+  logger.info(`Generated concept: ${concept.title || concept.data?.title}`);
 
-  const prompt = await callApi("/api/demo/prompts", "POST", {
+  const prompt = await api.post("/api/demo/prompts", {
     conceptId: concept.id || concept.data?.id,
     description: concept.description || concept.data?.description,
   });
-  console.log(`3. Refined prompt: ${prompt.prompt?.slice(0, 80)}...`);
+  logger.info(`Refined prompt: ${prompt.prompt?.slice(0, 80)}...`);
 
-  console.log("\nDemo workflow complete.");
+  logger.info("Demo workflow complete.");
 }
 
 run().catch(err => {
-  console.error("Workflow failed:", err.message);
+  logger.error("Workflow failed:", err.message);
   process.exit(1);
 });

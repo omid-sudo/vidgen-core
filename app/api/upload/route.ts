@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { uploadFile } from "@/lib/storage/upload";
 import { multipartUpload } from "@/lib/storage/multipart";
 import { validateVideoFile, validateImageFile } from "@/lib/validators/files";
+import { logger } from "@/lib/utils/logger";
 import { v4 as uuidv4 } from "uuid";
 
 const MULTIPART_THRESHOLD = 5 * 1024 * 1024;
+const MAX_FILE_SIZE = 500 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
   try {
@@ -12,6 +14,10 @@ export async function POST(request: NextRequest) {
     const file = formData.get("file") as File;
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json({ error: "File exceeds 500MB limit" }, { status: 400 });
     }
 
     const { type: contentType, size } = file;
@@ -32,9 +38,10 @@ export async function POST(request: NextRequest) {
       await uploadFile(buffer, contentType, folder);
     }
 
+    logger.info("api/upload", `Uploaded ${key} (${size} bytes)`);
     return NextResponse.json({ key, contentType, size }, { status: 201 });
   } catch (error) {
-    console.error("[POST /api/upload]", error);
+    logger.error("api/upload", "Upload failed", error);
     return NextResponse.json({ error: "Upload failed" }, { status: 500 });
   }
 }

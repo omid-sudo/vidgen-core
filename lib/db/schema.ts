@@ -1,5 +1,5 @@
 import { pgTable, text, timestamp, uuid, pgEnum, integer,
-  boolean, jsonb } from "drizzle-orm/pg-core";
+  boolean, jsonb, index } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),

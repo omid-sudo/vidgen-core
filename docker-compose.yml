@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file: .env
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: vidgen
+      POSTGRES_USER: vidgen
+      POSTGRES_PASSWORD: vidgen_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  job-processor:
+    build: ./workers
+    env_file: ./workers/.env
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:

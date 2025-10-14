@@ -2,45 +2,85 @@
 
 Backend API and video processing pipeline for an AI-powered video generation platform.
 
-## Overview
+## Architecture
 
-vidgen-core provides the server-side infrastructure for generating, processing,
-and serving AI-generated videos. Built with Next.js API routes, PostgreSQL,
-and Python-based video processing workers.
+- **API Server**: Next.js API routes (TypeScript) handling REST endpoints
+- **Database**: PostgreSQL with Drizzle ORM for schema management
+- **Queue**: AWS SQS for async job processing
+- **Storage**: S3-compatible object storage (Cloudflare R2)
+- **AI Providers**: OpenAI, Google Gemini, FAL AI for video generation
+- **Workers**: Python-based job processors for video generation and captioning
+- **Notifications**: Firebase Cloud Messaging for push notifications
 
 ## Project Structure
 
 ```
 vidgen-core/
-├── app/api/        # Next.js API routes
+├── app/api/              # REST API endpoints
+│   ├── videos/           # Video CRUD and feedback
+│   ├── jobs/             # Job creation and status
+│   ├── channels/         # Channel management
+│   ├── demo/             # Demo workflow endpoints
+│   ├── notifications/    # Push notification management
+│   ├── cm/               # Content management
+│   └── waitlist/         # Waitlist signup
 ├── lib/
-│   ├── db/         # Database schema, migrations, queries
-│   ├── ai/         # AI provider integrations
-│   ├── queue/      # SQS job queue
-│   ├── storage/    # Object storage (S3/R2)
-│   └── utils/      # Shared utilities
-├── workers/        # Python video processing workers
-└── scripts/        # Automation scripts
+│   ├── db/               # Schema, migrations, queries
+│   ├── ai/               # AI provider integrations
+│   ├── queue/            # SQS job queue
+│   ├── storage/          # S3/R2 object storage
+│   ├── notifications/    # Firebase push notifications
+│   ├── validators/       # Zod validation schemas
+│   ├── services/         # Business logic layer
+│   ├── middleware/        # Error handling middleware
+│   └── utils/            # Shared utilities
+├── workers/              # Python video processing
+│   ├── job_processor.py  # SQS consumer
+│   ├── video_generator.py
+│   ├── caption_generator.py
+│   └── post_processor.py
+└── scripts/              # Automation scripts
 ```
 
 ## Setup
 
-1. Clone the repo
-2. Copy `.env.example` to `.env` and fill in values
-3. `npm install`
-4. `npm run dev`
+### Prerequisites
+- Node.js 20+
+- Python 3.12+
+- PostgreSQL 16+
+- AWS account (SQS, S3)
 
-## Storage
+### API Server
 
-Uses S3-compatible object storage (Cloudflare R2) for video and image assets.
-Supports both standard and multipart uploads for large files. Pre-signed URLs
-are generated for secure client-side downloads.
+```bash
+cp .env.example .env     # Fill in values
+npm install
+npm run db:push          # Run migrations
+npm run db:seed          # Seed initial data
+npm run dev              # Start dev server
+```
 
-## Database
+### Workers
 
-PostgreSQL with Drizzle ORM. Run migrations with `npm run db:push`.
-Seed initial data with `npm run db:seed`.
+```bash
+cd workers
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env     # Fill in values
+python job_processor.py
+```
 
-## Status
+### Docker (Full Stack)
 
-Under active development.
+```bash
+docker-compose up --build
+```
+
+## API Documentation
+
+See individual route files and [Demo API docs](app/api/demo/README.md).
+
+## Scripts
+
+See [Scripts README](scripts/README.md) for automation tools.

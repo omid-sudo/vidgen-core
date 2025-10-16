@@ -4,83 +4,85 @@ Backend API and video processing pipeline for an AI-powered video generation pla
 
 ## Architecture
 
-- **API Server**: Next.js API routes (TypeScript) handling REST endpoints
-- **Database**: PostgreSQL with Drizzle ORM for schema management
+- **API Server**: Next.js API routes (TypeScript)
+- **Database**: PostgreSQL with Drizzle ORM
 - **Queue**: AWS SQS for async job processing
 - **Storage**: S3-compatible object storage (Cloudflare R2)
-- **AI Providers**: OpenAI, Google Gemini, FAL AI for video generation
-- **Workers**: Python-based job processors for video generation and captioning
-- **Notifications**: Firebase Cloud Messaging for push notifications
+- **AI**: OpenAI, Google Gemini, FAL AI
+- **Workers**: Python job processors (video generation, captioning)
+- **Notifications**: Firebase Cloud Messaging
+
+## Quick Start
+
+```bash
+cp .env.example .env && npm install && npm run db:push && npm run dev
+```
+
+See full setup instructions below.
 
 ## Project Structure
 
 ```
 vidgen-core/
 ├── app/api/              # REST API endpoints
-│   ├── videos/           # Video CRUD and feedback
-│   ├── jobs/             # Job creation and status
+│   ├── videos/           # Video CRUD, feedback, signed URLs
+│   ├── jobs/             # Job creation and status tracking
 │   ├── channels/         # Channel management
-│   ├── demo/             # Demo workflow endpoints
-│   ├── notifications/    # Push notification management
-│   ├── cm/               # Content management
-│   └── waitlist/         # Waitlist signup
+│   ├── demo/             # Demo workflow (concepts, prompts, videos)
+│   ├── notifications/    # Push tokens, send notifications
+│   ├── cm/               # Content management, workflows
+│   ├── upload/           # File upload with multipart support
+│   ├── waitlist/         # Waitlist signup
+│   └── health/           # Health check
 ├── lib/
-│   ├── db/               # Schema, migrations, queries
-│   ├── ai/               # AI provider integrations
-│   ├── queue/            # SQS job queue
-│   ├── storage/          # S3/R2 object storage
+│   ├── db/               # Schema, migrations, queries, types
+│   ├── ai/               # AI providers, pipeline, prompts
+│   ├── queue/            # SQS producer, consumer, retry
+│   ├── storage/          # S3/R2 upload, presigned URLs, cleanup
 │   ├── notifications/    # Firebase push notifications
-│   ├── validators/       # Zod validation schemas
-│   ├── services/         # Business logic layer
-│   ├── middleware/        # Error handling middleware
-│   └── utils/            # Shared utilities
+│   ├── validators/       # Zod request validation
+│   ├── services/         # Business logic (demo, content, notifications)
+│   ├── middleware/        # Error handling
+│   └── utils/            # Config, logger, errors, pagination
 ├── workers/              # Python video processing
-│   ├── job_processor.py  # SQS consumer
-│   ├── video_generator.py
-│   ├── caption_generator.py
-│   └── post_processor.py
-└── scripts/              # Automation scripts
+└── scripts/              # Automation and tooling
 ```
 
 ## Setup
 
 ### Prerequisites
-- Node.js 20+
-- Python 3.12+
-- PostgreSQL 16+
-- AWS account (SQS, S3)
+
+- Node.js 20+, Python 3.12+, PostgreSQL 16+
+- AWS account (SQS), Cloudflare R2 or S3-compatible storage
+- API keys: OpenAI, Google Gemini, FAL AI (optional)
 
 ### API Server
 
 ```bash
-cp .env.example .env     # Fill in values
+cp .env.example .env
 npm install
-npm run db:push          # Run migrations
-npm run db:seed          # Seed initial data
-npm run dev              # Start dev server
+npm run db:push
+npm run db:seed
+npm run dev
 ```
 
 ### Workers
 
 ```bash
-cd workers
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env     # Fill in values
+cd workers && python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt && cp .env.example .env
 python job_processor.py
 ```
 
-### Docker (Full Stack)
+### Docker
 
 ```bash
 docker-compose up --build
 ```
 
-## API Documentation
+## Documentation
 
-See individual route files and [Demo API docs](app/api/demo/README.md).
-
-## Scripts
-
-See [Scripts README](scripts/README.md) for automation tools.
+- [Demo API](app/api/demo/README.md)
+- [Scripts](scripts/README.md)
+- [Workers](workers/README.md)
+- [Contributing](CONTRIBUTING.md)
